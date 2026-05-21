@@ -1,0 +1,1094 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>被动运输可视化实验平台 v4.0 - 高中生物</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-green-50 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- 标题区域 -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-blue-800 mb-2">被动运输可视化实验平台</h1>
+            <p class="text-lg text-gray-600">人教版高中生物必修1 · 分子与细胞 | v4.0 最终版</p>
+            <div class="mt-4 inline-block bg-green-100 border-l-4 border-green-500 text-green-700 p-3 rounded">
+                <p class="font-medium">✅ 科学修正：明确区分载体蛋白与通道蛋白的运输机制</p>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 左侧控制面板 -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- 运输方式选择 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">运输方式选择</h2>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-3 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition">
+                            <input type="radio" name="transportType" value="free" checked class="w-5 h-5 text-blue-600">
+                            <span class="ml-3 font-medium">自由扩散</span>
+                            <span class="ml-auto text-sm text-gray-500">无需载体</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-green-50 rounded-lg cursor-pointer hover:bg-green-100 transition">
+                            <input type="radio" name="transportType" value="carrier" class="w-5 h-5 text-green-600">
+                            <span class="ml-3 font-medium">载体蛋白协助</span>
+                            <span class="ml-auto text-sm text-gray-500">结合+构象变化</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-purple-50 rounded-lg cursor-pointer hover:bg-purple-100 transition">
+                            <input type="radio" name="transportType" value="channel" class="w-5 h-5 text-purple-600">
+                            <span class="ml-3 font-medium">通道蛋白协助</span>
+                            <span class="ml-auto text-sm text-gray-500">形成通道</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 实验参数调节 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">实验参数调节</h2>
+                    <p class="text-sm text-green-600 mb-4 font-medium">✅ 所有参数可在实验运行中实时调节</p>
+                    
+                    <div class="space-y-5">
+                        <!-- 细胞外浓度 -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="font-medium text-gray-700">细胞外浓度</label>
+                                <span id="outsideConcentrationValue" class="text-blue-600 font-bold">80</span>
+                            </div>
+                            <input type="range" id="outsideConcentration" min="10" max="150" value="80" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                        </div>
+                        
+                        <!-- 细胞内浓度 -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="font-medium text-gray-700">细胞内浓度</label>
+                                <span id="insideConcentrationValue" class="text-green-600 font-bold">20</span>
+                            </div>
+                            <input type="range" id="insideConcentration" min="10" max="150" value="20" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-600">
+                        </div>
+                        
+                        <!-- 温度 -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="font-medium text-gray-700">温度 (°C)</label>
+                                <span id="temperatureValue" class="text-red-600 font-bold">25</span>
+                            </div>
+                            <input type="range" id="temperature" min="0" max="60" value="25" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-600">
+                        </div>
+                        
+                        <!-- 分子大小 -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="font-medium text-gray-700">分子大小</label>
+                                <span id="moleculeSizeValue" class="text-orange-600 font-bold">中等</span>
+                            </div>
+                            <input type="range" id="moleculeSize" min="3" max="10" value="5" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-600">
+                        </div>
+                        
+                        <!-- 载体/通道数量 -->
+                        <div id="proteinContainer" class="hidden">
+                            <div class="flex justify-between mb-2">
+                                <label class="font-medium text-gray-700" id="proteinLabel">载体蛋白数量</label>
+                                <span id="proteinCountValue" class="text-purple-600 font-bold">10</span>
+                            </div>
+                            <input type="range" id="proteinCount" min="1" max="30" value="10" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600">
+                        </div>
+                        
+                        <!-- 动画速度 -->
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="font-medium text-gray-700">动画速度</label>
+                                <span id="speedValue" class="text-gray-600 font-bold">1x</span>
+                            </div>
+                            <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 控制按钮 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">实验控制</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="startBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition transform hover:scale-105">
+                            ▶ 开始实验
+                        </button>
+                        <button id="pauseBtn" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-4 rounded-lg transition transform hover:scale-105" disabled>
+                            ⏸ 暂停
+                        </button>
+                        <button id="resetBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition transform hover:scale-105">
+                            🔄 重置
+                        </button>
+                        <button id="clearDataBtn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition transform hover:scale-105">
+                            📊 清除数据
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 实时数据 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">实时数据</h2>
+                    <div class="space-y-3">
+                        <div class="flex justify-between p-2 bg-blue-50 rounded">
+                            <span>细胞外分子数:</span>
+                            <span id="outsideMolecules" class="font-bold text-blue-600">0</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-green-50 rounded">
+                            <span>细胞内分子数:</span>
+                            <span id="insideMolecules" class="font-bold text-green-600">0</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-purple-50 rounded">
+                            <span>净运输速率:</span>
+                            <span id="transportRate" class="font-bold text-purple-600">0 个/秒</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-orange-50 rounded">
+                            <span>浓度差:</span>
+                            <span id="concentrationDiff" class="font-bold text-orange-600">60</span>
+                        </div>
+                        <div class="flex justify-between p-2 bg-gray-50 rounded">
+                            <span>实验时间:</span>
+                            <span id="experimentTime" class="font-bold text-gray-600">0 秒</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧主内容区 -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- 可视化区域 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">被动运输过程可视化</h2>
+                    <div class="relative">
+                        <canvas id="transportCanvas" width="800" height="450" class="w-full border-2 border-gray-300 rounded-lg bg-gray-50"></canvas>
+                        <div id="legend" class="absolute top-4 right-4 bg-white bg-opacity-95 p-3 rounded-lg shadow">
+                            <h3 class="font-bold text-sm mb-2">图例</h3>
+                            <div class="flex items-center mb-1">
+                                <div class="w-4 h-4 rounded-full bg-blue-500 mr-2"></div>
+                                <span class="text-sm">细胞外分子</span>
+                            </div>
+                            <div class="flex items-center mb-1">
+                                <div class="w-4 h-4 rounded-full bg-green-500 mr-2"></div>
+                                <span class="text-sm">细胞内分子</span>
+                            </div>
+                            <div class="flex items-center mb-1">
+                                <div class="w-4 h-4 rounded-full bg-purple-500 mr-2"></div>
+                                <span class="text-sm">跨膜中分子</span>
+                            </div>
+                            <div class="flex items-center mb-1">
+                                <div class="w-4 h-4 rounded-full bg-orange-500 mr-2"></div>
+                                <span class="text-sm">结合中分子</span>
+                            </div>
+                            <div class="flex items-center mb-1">
+                                <div class="w-4 h-4 bg-yellow-600 mr-2"></div>
+                                <span class="text-sm">细胞膜</span>
+                            </div>
+                            <div id="carrierLegend" class="flex items-center hidden">
+                                <div class="w-4 h-4 bg-green-700 mr-2 rounded"></div>
+                                <span class="text-sm">载体蛋白</span>
+                            </div>
+                            <div id="channelLegend" class="flex items-center hidden">
+                                <div class="w-4 h-4 bg-purple-700 mr-2 rounded"></div>
+                                <span class="text-sm">通道蛋白</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据图表 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">浓度变化与运输速率曲线</h2>
+                    <canvas id="rateChart" height="220"></canvas>
+                </div>
+
+                <!-- 知识点讲解 - 修正版 -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">知识点总结</h2>
+                    <div id="knowledgeContent" class="space-y-4">
+                        <div class="p-4 bg-blue-50 rounded-lg">
+                            <h3 class="font-bold text-blue-800 mb-2">自由扩散</h3>
+                            <p class="text-gray-700">物质通过简单的扩散作用进出细胞，叫做自由扩散。</p>
+                            <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <li>顺浓度梯度运输（高浓度→低浓度）</li>
+                                <li>不需要载体蛋白协助</li>
+                                <li>不需要消耗细胞代谢产生的能量</li>
+                                <li>影响因素：浓度差、温度、分子大小和脂溶性</li>
+                            </ul>
+                            <p class="text-gray-700 mt-2"><strong>实例：</strong>水、氧气、二氧化碳、甘油、乙醇、苯等</p>
+                        </div>
+                        
+                        <div class="p-4 bg-green-50 rounded-lg">
+                            <h3 class="font-bold text-green-800 mb-2">协助扩散 - 载体蛋白</h3>
+                            <p class="text-gray-700"><strong>核心机制：</strong>物质与载体蛋白特异性结合，通过载体蛋白的构象变化实现跨膜运输。</p>
+                            <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <li>顺浓度梯度运输</li>
+                                <li><strong>必须与被运输物质结合</strong></li>
+                                <li>通过构象变化转运物质</li>
+                                <li>具有特异性和饱和现象</li>
+                                <li>不需要消耗能量</li>
+                            </ul>
+                            <p class="text-gray-700 mt-2"><strong>实例：</strong>葡萄糖进入红细胞</p>
+                        </div>
+                        
+                        <div class="p-4 bg-purple-50 rounded-lg">
+                            <h3 class="font-bold text-purple-800 mb-2">协助扩散 - 通道蛋白</h3>
+                            <p class="text-gray-700"><strong>核心机制：</strong>通道蛋白形成贯穿细胞膜的亲水性通道，物质通过通道自由扩散，<strong>不与通道蛋白结合</strong>。</p>
+                            <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <li>顺浓度梯度或电化学梯度运输</li>
+                                <li><strong>不与被运输物质结合</strong></li>
+                                <li>形成贯穿膜的通道</li>
+                                <li>具有离子选择性和门控特性</li>
+                                <li>运输速率比载体蛋白快1000倍以上</li>
+                            </ul>
+                            <p class="text-gray-700 mt-2"><strong>实例：</strong>离子通道、水通道蛋白(AQP)</p>
+                        </div>
+                        
+                        <div class="p-4 bg-yellow-50 rounded-lg">
+                            <h3 class="font-bold text-yellow-800 mb-2">载体蛋白与通道蛋白的关键区别</h3>
+                            <table class="w-full mt-2 text-sm">
+                                <tr class="border-b">
+                                    <th class="text-left py-1">特性</th>
+                                    <th class="text-left py-1">载体蛋白</th>
+                                    <th class="text-left py-1">通道蛋白</th>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="py-1">与物质结合</td>
+                                    <td class="py-1 text-green-600 font-bold">是</td>
+                                    <td class="py-1 text-red-600 font-bold">否</td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="py-1">构象变化</td>
+                                    <td class="py-1 text-green-600 font-bold">是</td>
+                                    <td class="py-1 text-red-600 font-bold">否</td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="py-1">运输速率</td>
+                                    <td class="py-1">较慢</td>
+                                    <td class="py-1">极快</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1">饱和现象</td>
+                                    <td class="py-1 text-green-600 font-bold">有</td>
+                                    <td class="py-1">不明显</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="text-center mt-8 text-gray-500">
+            <p>© 2026 高中生物可视化实验平台 | 人教版高中生物必修1配套资源</p>
+        </footer>
+    </div>
+
+    <script>
+        // 全局变量
+        let canvas, ctx;
+        let molecules = [];
+        let proteins = [];
+        let isRunning = false;
+        let animationId;
+        let experimentTime = 0;
+        let lastUpdateTime = 0;
+        let netTransportRate = 0;
+        let rateData = [];
+        let insideConcentrationData = [];
+        let outsideConcentrationData = [];
+        let timeLabels = [];
+        let rateChart;
+
+        // 实验参数
+        let params = {
+            transportType: 'free',
+            outsideConcentration: 80,
+            insideConcentration: 20,
+            temperature: 25,
+            moleculeSize: 5,
+            proteinCount: 10,
+            speed: 1
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            canvas = document.getElementById('transportCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // 调整canvas分辨率
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            
+            // 初始化图表
+            initChart();
+            
+            // 绑定事件
+            bindEvents();
+            
+            // 初始化分子和蛋白质
+            resetExperiment();
+            
+            // 绘制初始状态
+            draw();
+        });
+
+        // 初始化图表
+        function initChart() {
+            const ctx = document.getElementById('rateChart').getContext('2d');
+            rateChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: '净运输速率 (个/秒)',
+                            data: [],
+                            borderColor: 'rgb(147, 51, 234)',
+                            backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                            tension: 0.3,
+                            fill: true,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: '细胞内浓度',
+                            data: [],
+                            borderColor: 'rgb(22, 163, 74)',
+                            backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                            tension: 0.3,
+                            fill: false,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: '细胞外浓度',
+                            data: [],
+                            borderColor: 'rgb(37, 99, 235)',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            tension: 0.3,
+                            fill: false,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: '运输速率'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: '相对浓度'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 (秒)'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 0
+                    }
+                }
+            });
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 运输方式选择
+            document.querySelectorAll('input[name="transportType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    params.transportType = this.value;
+                    
+                    // 更新UI显示
+                    document.getElementById('proteinContainer').classList.toggle('hidden', this.value === 'free');
+                    document.getElementById('carrierLegend').classList.toggle('hidden', this.value !== 'carrier');
+                    document.getElementById('channelLegend').classList.toggle('hidden', this.value !== 'channel');
+                    
+                    if (this.value === 'carrier') {
+                        document.getElementById('proteinLabel').textContent = '载体蛋白数量';
+                    } else if (this.value === 'channel') {
+                        document.getElementById('proteinLabel').textContent = '通道蛋白数量';
+                    }
+                    
+                    resetExperiment();
+                });
+            });
+
+            // 参数滑块 - 全部支持实时调节
+            document.getElementById('outsideConcentration').addEventListener('input', function() {
+                const newValue = parseInt(this.value);
+                document.getElementById('outsideConcentrationValue').textContent = newValue;
+                adjustMoleculeCount(false, newValue);
+                params.outsideConcentration = newValue;
+            });
+
+            document.getElementById('insideConcentration').addEventListener('input', function() {
+                const newValue = parseInt(this.value);
+                document.getElementById('insideConcentrationValue').textContent = newValue;
+                adjustMoleculeCount(true, newValue);
+                params.insideConcentration = newValue;
+            });
+
+            document.getElementById('temperature').addEventListener('input', function() {
+                params.temperature = parseInt(this.value);
+                document.getElementById('temperatureValue').textContent = this.value;
+            });
+
+            document.getElementById('moleculeSize').addEventListener('input', function() {
+                params.moleculeSize = parseInt(this.value);
+                const sizeLabels = ['极小', '很小', '小', '较小', '中等', '较大', '大', '很大'];
+                document.getElementById('moleculeSizeValue').textContent = sizeLabels[params.moleculeSize - 3];
+                
+                // 实时更新所有分子大小
+                molecules.forEach(molecule => {
+                    molecule.radius = params.moleculeSize;
+                });
+            });
+
+            document.getElementById('proteinCount').addEventListener('input', function() {
+                const newValue = parseInt(this.value);
+                document.getElementById('proteinCountValue').textContent = newValue;
+                adjustProteinCount(newValue);
+                params.proteinCount = newValue;
+            });
+
+            document.getElementById('speed').addEventListener('input', function() {
+                params.speed = parseFloat(this.value);
+                document.getElementById('speedValue').textContent = this.value + 'x';
+            });
+
+            // 控制按钮
+            document.getElementById('startBtn').addEventListener('click', startExperiment);
+            document.getElementById('pauseBtn').addEventListener('click', pauseExperiment);
+            document.getElementById('resetBtn').addEventListener('click', resetExperiment);
+            document.getElementById('clearDataBtn').addEventListener('click', clearChartData);
+        }
+
+        // 实时调整分子数量
+        function adjustMoleculeCount(isInside, targetConcentration) {
+            const targetCount = Math.floor(targetConcentration * 1.5);
+            const currentMolecules = molecules.filter(m => m.isInside === isInside && !m.isCrossing && !m.boundToProtein);
+            const diff = targetCount - currentMolecules.length;
+            
+            if (diff > 0) {
+                // 添加分子
+                for (let i = 0; i < diff; i++) {
+                    molecules.push(createMolecule(isInside));
+                }
+            } else if (diff < 0) {
+                // 移除分子
+                const toRemove = currentMolecules.slice(0, -diff);
+                toRemove.forEach(mol => {
+                    const index = molecules.indexOf(mol);
+                    if (index > -1) {
+                        molecules.splice(index, 1);
+                    }
+                });
+            }
+        }
+
+        // 实时调整蛋白质数量
+        function adjustProteinCount(targetCount) {
+            const diff = targetCount - proteins.length;
+            
+            if (diff > 0) {
+                // 添加蛋白质
+                for (let i = 0; i < diff; i++) {
+                    if (params.transportType === 'carrier') {
+                        proteins.push(createCarrierProtein());
+                    } else if (params.transportType === 'channel') {
+                        proteins.push(createChannelProtein());
+                    }
+                }
+            } else if (diff < 0) {
+                // 移除未被占用的蛋白质
+                const availableProteins = proteins.filter(p => !p.occupied);
+                const toRemove = availableProteins.slice(0, -diff);
+                toRemove.forEach(prot => {
+                    const index = proteins.indexOf(prot);
+                    if (index > -1) {
+                        proteins.splice(index, 1);
+                    }
+                });
+            }
+        }
+
+        // 开始实验
+        function startExperiment() {
+            if (!isRunning) {
+                isRunning = true;
+                lastUpdateTime = performance.now();
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = false;
+                animate();
+            }
+        }
+
+        // 暂停实验
+        function pauseExperiment() {
+            if (isRunning) {
+                isRunning = false;
+                cancelAnimationFrame(animationId);
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+            }
+        }
+
+        // 重置实验
+        function resetExperiment() {
+            pauseExperiment();
+            experimentTime = 0;
+            netTransportRate = 0;
+            molecules = [];
+            proteins = [];
+            
+            // 创建细胞外分子
+            const outsideCount = Math.floor(params.outsideConcentration * 1.5);
+            for (let i = 0; i < outsideCount; i++) {
+                molecules.push(createMolecule(false));
+            }
+            
+            // 创建细胞内分子
+            const insideCount = Math.floor(params.insideConcentration * 1.5);
+            for (let i = 0; i < insideCount; i++) {
+                molecules.push(createMolecule(true));
+            }
+            
+            // 创建蛋白质
+            if (params.transportType === 'carrier') {
+                for (let i = 0; i < params.proteinCount; i++) {
+                    proteins.push(createCarrierProtein());
+                }
+            } else if (params.transportType === 'channel') {
+                for (let i = 0; i < params.proteinCount; i++) {
+                    proteins.push(createChannelProtein());
+                }
+            }
+            
+            updateUI();
+            draw();
+        }
+
+        // 创建分子
+        function createMolecule(isInside) {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            const membraneY = height / 2;
+            const membraneThickness = 12;
+            
+            return {
+                x: Math.random() * (width - 40) + 20,
+                y: isInside ? 
+                   (membraneY + membraneThickness + 20 + Math.random() * (height - membraneY - membraneThickness - 40)) : 
+                   (20 + Math.random() * (membraneY - membraneThickness - 40)),
+                vx: (Math.random() - 0.5) * 3,
+                vy: (Math.random() - 0.5) * 3,
+                radius: params.moleculeSize,
+                isInside: isInside,
+                isCrossing: false,
+                crossingProgress: 0,
+                crossingDirection: 0, // -1: 内→外, 1: 外→内
+                boundToProtein: null,
+                protein: null
+            };
+        }
+
+        // 创建载体蛋白 - 结合+构象变化机制
+        function createCarrierProtein() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const membraneY = rect.height / 2;
+            
+            return {
+                type: 'carrier',
+                x: Math.random() * (width - 80) + 40,
+                y: membraneY,
+                width: 24,
+                height: 36,
+                occupied: false,
+                boundMolecule: null,
+                conformation: 0, // 0: 外侧开放, 1: 内侧开放
+                transitionProgress: 0,
+                state: 'idle' // idle: 空闲, binding: 结合中, transitioning: 构象变化中, releasing: 释放中
+            };
+        }
+
+        // 创建通道蛋白 - 通道机制(不结合物质)
+        function createChannelProtein() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const membraneY = rect.height / 2;
+            
+            return {
+                type: 'channel',
+                x: Math.random() * (width - 80) + 40,
+                y: membraneY,
+                width: 16,
+                height: 40,
+                occupied: false, // 通道被分子占用时标记
+                open: true // 通道始终开放(简化模型)
+            };
+        }
+
+        // 动画循环
+        function animate() {
+            if (!isRunning) return;
+            
+            const currentTime = performance.now();
+            const deltaTime = (currentTime - lastUpdateTime) / 1000 * params.speed;
+            lastUpdateTime = currentTime;
+            
+            experimentTime += deltaTime;
+            
+            update(deltaTime);
+            draw();
+            updateUI();
+            
+            // 每秒记录一次数据
+            if (Math.floor(experimentTime) > rateData.length) {
+                const insideCount = molecules.filter(m => m.isInside).length;
+                const outsideCount = molecules.length - insideCount;
+                const insideConc = Math.round(insideCount / 1.5);
+                const outsideConc = Math.round(outsideCount / 1.5);
+                
+                rateData.push(netTransportRate);
+                insideConcentrationData.push(insideConc);
+                outsideConcentrationData.push(outsideConc);
+                timeLabels.push(Math.floor(experimentTime));
+                
+                rateChart.data.labels = timeLabels;
+                rateChart.data.datasets[0].data = rateData;
+                rateChart.data.datasets[1].data = insideConcentrationData;
+                rateChart.data.datasets[2].data = outsideConcentrationData;
+                rateChart.update();
+            }
+            
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // 更新分子和蛋白质状态
+        function update(deltaTime) {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            const membraneY = height / 2;
+            const membraneThickness = 12;
+            
+            // 温度影响分子运动速度和跨膜概率
+            const tempFactor = 0.3 + (params.temperature / 60) * 2.2;
+            
+            // 分子大小影响跨膜难度
+            const sizeFactor = Math.max(0.2, 1 - (params.moleculeSize - 3) * 0.12);
+            
+            let inwardTransported = 0;
+            let outwardTransported = 0;
+            
+            // 计算当前浓度比
+            const insideCount = molecules.filter(m => m.isInside).length;
+            const outsideCount = molecules.length - insideCount;
+            const totalMolecules = insideCount + outsideCount;
+            
+            // 防止除以零
+            const inwardProbabilityFactor = totalMolecules > 0 ? (outsideCount / totalMolecules) : 0.5;
+            const outwardProbabilityFactor = totalMolecules > 0 ? (insideCount / totalMolecules) : 0.5;
+            
+            // 首先更新载体蛋白的状态(构象变化等)
+            if (params.transportType === 'carrier') {
+                proteins.forEach(protein => {
+                    if (protein.state !== 'idle') {
+                        protein.transitionProgress += deltaTime * 2;
+                        
+                        if (protein.transitionProgress >= 1) {
+                            if (protein.state === 'binding') {
+                                // 结合完成，开始构象变化
+                                protein.state = 'transitioning';
+                                protein.transitionProgress = 0;
+                            } else if (protein.state === 'transitioning') {
+                                // 构象变化完成，切换开放方向
+                                protein.conformation = 1 - protein.conformation;
+                                protein.state = 'releasing';
+                                protein.transitionProgress = 0;
+                            } else if (protein.state === 'releasing') {
+                                // 释放完成，回到空闲状态
+                                if (protein.boundMolecule) {
+                                    protein.boundMolecule.boundToProtein = null;
+                                    protein.boundMolecule.isCrossing = true;
+                                    protein.boundMolecule.crossingProgress = 0.5; // 已经在膜中间
+                                    protein.boundMolecule.crossingDirection = protein.conformation === 0 ? -1 : 1;
+                                    protein.boundMolecule = null;
+                                }
+                                protein.occupied = false;
+                                protein.state = 'idle';
+                                protein.transitionProgress = 0;
+                            }
+                        }
+                    }
+                });
+            }
+            
+            molecules.forEach(molecule => {
+                if (molecule.boundToProtein) {
+                    // 分子被载体蛋白结合，跟随蛋白运动
+                    const protein = molecule.boundToProtein;
+                    const progress = protein.transitionProgress;
+                    
+                    if (protein.state === 'binding') {
+                        // 结合过程：分子移动到蛋白结合位点
+                        molecule.x += (protein.x - molecule.x) * deltaTime * 5;
+                        molecule.y += (protein.y - (protein.conformation === 0 ? protein.height/4 : -protein.height/4) - molecule.y) * deltaTime * 5;
+                    } else if (protein.state === 'transitioning') {
+                        // 构象变化过程：分子随蛋白一起移动
+                        molecule.x = protein.x;
+                        if (protein.conformation === 0) {
+                            // 从外侧到内侧
+                            molecule.y = protein.y - protein.height/4 + progress * protein.height/2;
+                        } else {
+                            // 从内侧到外侧
+                            molecule.y = protein.y + protein.height/4 - progress * protein.height/2;
+                        }
+                    }
+                    return; // 跳过正常运动处理
+                }
+                
+                if (molecule.isCrossing) {
+                    // 正在跨膜运输
+                    molecule.crossingProgress += deltaTime * (params.transportType === 'channel' ? 8 : 4) * tempFactor;
+                    
+                    if (molecule.crossingProgress >= 1) {
+                        // 跨膜完成
+                        molecule.isInside = !molecule.isInside;
+                        molecule.isCrossing = false;
+                        
+                        if (molecule.crossingDirection === 1) {
+                            inwardTransported++;
+                        } else {
+                            outwardTransported++;
+                        }
+                        
+                        // 释放通道蛋白
+                        if (molecule.protein && molecule.protein.type === 'channel') {
+                            molecule.protein.occupied = false;
+                            molecule.protein = null;
+                        }
+                        
+                        // 给分子一个初始速度
+                        molecule.vy = molecule.crossingDirection === 1 ? 1 : -1;
+                    } else {
+                        // 平滑跨膜动画
+                        const progress = molecule.crossingProgress;
+                        if (molecule.crossingDirection === 1) {
+                            // 外→内
+                            molecule.y = membraneY - membraneThickness/2 - molecule.radius + 
+                                        progress * (membraneThickness + molecule.radius * 2 + 10);
+                        } else {
+                            // 内→外
+                            molecule.y = membraneY + membraneThickness/2 + molecule.radius - 
+                                        progress * (membraneThickness + molecule.radius * 2 + 10);
+                        }
+                        molecule.x = molecule.protein ? molecule.protein.x : molecule.x;
+                    }
+                } else {
+                    // 正常布朗运动
+                    molecule.x += molecule.vx * tempFactor * deltaTime * 60;
+                    molecule.y += molecule.vy * tempFactor * deltaTime * 60;
+                    
+                    // 随机改变运动方向
+                    if (Math.random() < 0.03 * deltaTime * 60) {
+                        molecule.vx += (Math.random() - 0.5) * 0.8;
+                        molecule.vy += (Math.random() - 0.5) * 0.8;
+                        
+                        // 限制最大速度
+                        const maxSpeed = 3.5;
+                        const speed = Math.sqrt(molecule.vx * molecule.vx + molecule.vy * molecule.vy);
+                        if (speed > maxSpeed) {
+                            molecule.vx = (molecule.vx / speed) * maxSpeed;
+                            molecule.vy = (molecule.vy / speed) * maxSpeed;
+                        }
+                    }
+                    
+                    // 左右边界碰撞
+                    if (molecule.x < molecule.radius) {
+                        molecule.vx = Math.abs(molecule.vx);
+                        molecule.x = molecule.radius;
+                    } else if (molecule.x > width - molecule.radius) {
+                        molecule.vx = -Math.abs(molecule.vx);
+                        molecule.x = width - molecule.radius;
+                    }
+                    
+                    // 上下边界碰撞
+                    if (molecule.isInside) {
+                        if (molecule.y > height - molecule.radius) {
+                            molecule.vy = -Math.abs(molecule.vy);
+                            molecule.y = height - molecule.radius;
+                        } else if (molecule.y < membraneY + membraneThickness/2 + molecule.radius) {
+                            // 碰到细胞膜内侧
+                            handleMembraneCollision(molecule, true, membraneY, membraneThickness, 
+                                                   tempFactor, sizeFactor, outwardProbabilityFactor);
+                        }
+                    } else {
+                        if (molecule.y < molecule.radius) {
+                            molecule.vy = Math.abs(molecule.vy);
+                            molecule.y = molecule.radius;
+                        } else if (molecule.y > membraneY - membraneThickness/2 - molecule.radius) {
+                            // 碰到细胞膜外侧
+                            handleMembraneCollision(molecule, false, membraneY, membraneThickness, 
+                                                   tempFactor, sizeFactor, inwardProbabilityFactor);
+                        }
+                    }
+                }
+            });
+            
+            // 计算净运输速率
+            netTransportRate = Math.round((inwardTransported - outwardTransported) / deltaTime);
+        }
+
+        // 处理细胞膜碰撞 - 区分两种蛋白机制
+        function handleMembraneCollision(molecule, isInside, membraneY, membraneThickness, tempFactor, sizeFactor, concentrationFactor) {
+            let baseCrossProbability = 0.05;
+            let crossProbability = baseCrossProbability * tempFactor * sizeFactor * concentrationFactor * 2;
+            
+            if (params.transportType === 'free') {
+                // 自由扩散
+                if (Math.random() < crossProbability) {
+                    startCrossing(molecule, isInside, null);
+                    return;
+                }
+            } else if (params.transportType === 'carrier') {
+                // 载体蛋白：需要结合物质
+                crossProbability *= 2;
+                
+                // 查找附近空闲且朝向正确的载体蛋白
+                const availableCarrier = proteins.find(carrier => 
+                    carrier.state === 'idle' && 
+                    carrier.conformation === (isInside ? 1 : 0) && // 朝向分子所在的一侧
+                    Math.abs(carrier.x - molecule.x) < 30
+                );
+                
+                if (availableCarrier && Math.random() < crossProbability) {
+                    // 分子与载体蛋白结合
+                    molecule.boundToProtein = availableCarrier;
+                    availableCarrier.boundMolecule = molecule;
+                    availableCarrier.occupied = true;
+                    availableCarrier.state = 'binding';
+                    availableCarrier.transitionProgress = 0;
+                    return;
+                }
+            } else if (params.transportType === 'channel') {
+                // 通道蛋白：不结合物质，直接通过通道
+                crossProbability *= 10; // 通道蛋白运输速率快得多
+                
+                // 查找附近开放且未被占用的通道蛋白
+                const availableChannel = proteins.find(channel => 
+                    channel.open && 
+                    !channel.occupied && 
+                    Math.abs(channel.x - molecule.x) < channel.width/2 + molecule.radius + 5
+                );
+                
+                if (availableChannel && Math.random() < crossProbability) {
+                    // 分子直接进入通道，不结合
+                    startCrossing(molecule, isInside, availableChannel);
+                    availableChannel.occupied = true;
+                    return;
+                }
+            }
+            
+            // 如果没有跨膜，正常反弹
+            if (isInside) {
+                molecule.vy = Math.abs(molecule.vy) + 0.5;
+                molecule.y = membraneY + membraneThickness/2 + molecule.radius + 1;
+            } else {
+                molecule.vy = -Math.abs(molecule.vy) - 0.5;
+                molecule.y = membraneY - membraneThickness/2 - molecule.radius - 1;
+            }
+        }
+
+        // 开始跨膜过程
+        function startCrossing(molecule, isInside, protein) {
+            molecule.isCrossing = true;
+            molecule.crossingProgress = 0;
+            molecule.crossingDirection = isInside ? -1 : 1;
+            molecule.protein = protein;
+            
+            // 停止水平运动
+            molecule.vx = 0;
+            molecule.vy = 0;
+            
+            // 对齐到蛋白质中心(如果有)
+            if (protein) {
+                molecule.x = protein.x;
+            }
+        }
+
+        // 绘制场景 - 增加构象变化视觉效果
+        function draw() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            const membraneY = height / 2;
+            const membraneThickness = 12;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, width, height);
+            
+            // 绘制细胞外区域
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillRect(0, 0, width, membraneY - membraneThickness/2);
+            
+            // 绘制细胞内区域
+            ctx.fillStyle = '#dcfce7';
+            ctx.fillRect(0, membraneY + membraneThickness/2, width, height - membraneY - membraneThickness/2);
+            
+            // 绘制细胞膜
+            ctx.fillStyle = '#ca8a04';
+            ctx.fillRect(0, membraneY - membraneThickness/2, width, membraneThickness);
+            
+            // 绘制磷脂头部
+            ctx.fillStyle = '#fbbf24';
+            for (let x = 0; x < width; x += 15) {
+                ctx.beginPath();
+                ctx.arc(x + 7, membraneY - membraneThickness/2, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + 7, membraneY + membraneThickness/2, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // 绘制蛋白质
+            proteins.forEach(protein => {
+                if (protein.type === 'carrier') {
+                    // 载体蛋白 - 显示构象变化
+                    ctx.fillStyle = protein.occupied ? '#15803d' : '#22c55e';
+                    
+                    // 根据构象绘制不同形状
+                    if (protein.conformation === 0) {
+                        // 外侧开放
+                        ctx.fillRect(protein.x - protein.width/2, protein.y - protein.height/2, protein.width, protein.height);
+                        ctx.fillStyle = '#dcfce7';
+                        ctx.beginPath();
+                        ctx.arc(protein.x, protein.y - protein.height/4, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // 内侧开放
+                        ctx.fillRect(protein.x - protein.width/2, protein.y - protein.height/2, protein.width, protein.height);
+                        ctx.fillStyle = '#dcfce7';
+                        ctx.beginPath();
+                        ctx.arc(protein.x, protein.y + protein.height/4, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    // 显示结合状态
+                    if (protein.state === 'binding' || protein.state === 'transitioning') {
+                        ctx.strokeStyle = '#fef08a';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(protein.x - protein.width/2 - 2, protein.y - protein.height/2 - 2, protein.width + 4, protein.height + 4);
+                    }
+                } else if (protein.type === 'channel') {
+                    // 通道蛋白 - 显示贯穿的通道
+                    ctx.fillStyle = protein.occupied ? '#7e22ce' : '#a855f7';
+                    ctx.fillRect(protein.x - protein.width/2, protein.y - protein.height/2, protein.width, protein.height);
+                    
+                    // 绘制贯穿的通道
+                    ctx.fillStyle = '#f3e8ff';
+                    ctx.fillRect(protein.x - protein.width/4, protein.y - protein.height/2, protein.width/2, protein.height);
+                }
+            });
+            
+            // 绘制分子
+            molecules.forEach(molecule => {
+                ctx.beginPath();
+                ctx.arc(molecule.x, molecule.y, molecule.radius, 0, Math.PI * 2);
+                
+                if (molecule.boundToProtein) {
+                    ctx.fillStyle = '#f59e0b'; // 结合中的分子用橙色
+                } else if (molecule.isCrossing) {
+                    ctx.fillStyle = '#9333ea'; // 跨膜中的分子用紫色
+                } else if (molecule.isInside) {
+                    ctx.fillStyle = '#22c55e'; // 细胞内分子用绿色
+                } else {
+                    ctx.fillStyle = '#3b82f6'; // 细胞外分子用蓝色
+                }
+                
+                ctx.fill();
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+            
+            // 绘制标签
+            ctx.fillStyle = '#1e40af';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('细胞外', 20, 35);
+            
+            ctx.fillStyle = '#166534';
+            ctx.fillText('细胞内', 20, height - 25);
+            
+            // 绘制浓度梯度指示
+            const currentInsideCount = molecules.filter(m => m.isInside).length;
+            const currentOutsideCount = molecules.length - currentInsideCount;
+            const gradient = currentOutsideCount > currentInsideCount ? "↓ 高 → 低 ↓" : "↑ 低 ← 高 ↑";
+            
+            ctx.fillStyle = '#dc2626';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(gradient, width/2, membraneY - 20);
+            ctx.textAlign = 'left';
+        }
+
+        // 更新UI
+        function updateUI() {
+            const insideCount = molecules.filter(m => m.isInside).length;
+            const outsideCount = molecules.length - insideCount;
+            const concentrationDiff = Math.abs(Math.round(outsideCount/1.5) - Math.round(insideCount/1.5));
+            
+            document.getElementById('outsideMolecules').textContent = outsideCount;
+            document.getElementById('insideMolecules').textContent = insideCount;
+            document.getElementById('transportRate').textContent = netTransportRate + ' 个/秒';
+            document.getElementById('concentrationDiff').textContent = concentrationDiff;
+            document.getElementById('experimentTime').textContent = Math.floor(experimentTime) + ' 秒';
+        }
+
+        // 清除图表数据
+        function clearChartData() {
+            rateData = [];
+            insideConcentrationData = [];
+            outsideConcentrationData = [];
+            timeLabels = [];
+            rateChart.data.labels = [];
+            rateChart.data.datasets[0].data = [];
+            rateChart.data.datasets[1].data = [];
+            rateChart.data.datasets[2].data = [];
+            rateChart.update();
+        }
+    </script>
+</body>
+</html>
